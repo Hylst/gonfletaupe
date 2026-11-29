@@ -54,7 +54,7 @@ export default function App() {
   }, [screen, handleStart]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#0a0a20] via-[#0f0830] to-[#1a0a10] flex flex-col items-center justify-center p-2 sm:p-4 select-none overflow-hidden">
+    <div className={`min-h-screen bg-gradient-to-b from-[#0a0a20] via-[#0f0830] to-[#1a0a10] flex flex-col items-center p-2 sm:p-4 select-none overflow-hidden ${screen === 'playing' ? 'justify-start pt-2' : 'justify-center'}`}>
 
       {/* Fond animé décoratif */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">

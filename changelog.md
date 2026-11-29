@@ -3,6 +3,15 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage
 [SemVer](https://semver.org/lang/fr/).
 
+## [1.1.1] 2026-11-29
+
+### Ajoute
+- Mode plein ecran et bouton de pause tactiles dans l'interface de jeu.
+- Pave directionnel et bouton Pompe sur les ecrans tactiles, sans bloquer le creusage au doigt.
+
+### Modifie
+- Le canvas utilise la hauteur disponible et reste net (rendu pixelise), au lieu d'etre bloque a sa taille native.
+
 ## [1.1.0] 2026-08-02
 
 ### Ajouté
