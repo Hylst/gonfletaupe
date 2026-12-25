@@ -30,3 +30,17 @@ html, body {
 #root {
   height: 100%;
 }
+
+
+.keys-only { }
+.touch-only { display: none !important; }
+@media (pointer: coarse), (hover: none) {
+  .keys-only { display: none !important; }
+  .touch-only { display: flex !important; }
+  button { min-height: 44px; }
+  canvas { touch-action: none; }
+}
+
+@media (max-height: 520px) {
+  .gonfle-title { font-size: 2.5rem; line-height: 1.05; }
+}

@@ -20,6 +20,7 @@ export default function DigDugGame({ onGameOver, highScore }: DigDugGameProps) {
   const stateRef = useRef<GE.GameState>(GE.createGameState(1, 0, 3, highScore));
   const keysRef = useRef<Set<string>>(new Set());
   const keysJustPressedRef = useRef<Set<string>>(new Set());
+  const canvasTouchRef = useRef(false);
   const onGameOverRef = useRef(onGameOver);
   const frameCountRef = useRef(0);
   const gameOverCalledRef = useRef(false);
@@ -88,13 +89,20 @@ export default function DigDugGame({ onGameOver, highScore }: DigDugGameProps) {
       keysRef.current.delete('MOUSE_DIG');
     };
 
+    const refreshTouchDig = () => {
+      const arrowHeld = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].some((k) => keysRef.current.has(k));
+      if (canvasTouchRef.current || arrowHeld) keysRef.current.add('MOUSE_DIG');
+      else keysRef.current.delete('MOUSE_DIG');
+    };
     const handleTouchStart = (e: TouchEvent) => {
       if ((e.target as HTMLElement)?.closest?.('[data-game-control]')) return;
-      keysRef.current.add('MOUSE_DIG');
+      canvasTouchRef.current = true;
+      refreshTouchDig();
     };
 
     const handleTouchEnd = () => {
-      keysRef.current.delete('MOUSE_DIG');
+      canvasTouchRef.current = false;
+      refreshTouchDig();
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -196,6 +204,11 @@ export default function DigDugGame({ onGameOver, highScore }: DigDugGameProps) {
     };
   }, [togglePause]);
 
+  const refreshTouchDig = () => {
+    const arrowHeld = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].some((k) => keysRef.current.has(k));
+    if (canvasTouchRef.current || arrowHeld) keysRef.current.add('MOUSE_DIG');
+    else keysRef.current.delete('MOUSE_DIG');
+  };
   const touchKey = (key: string, pressed: boolean) => {
     if (pressed) {
       if (!keysRef.current.has(key)) keysJustPressedRef.current.add(key);
@@ -203,6 +216,7 @@ export default function DigDugGame({ onGameOver, highScore }: DigDugGameProps) {
     } else {
       keysRef.current.delete(key);
     }
+    if (key.startsWith('Arrow')) refreshTouchDig();
   };
 
   const controlProps = (key: string) => ({
@@ -227,7 +241,7 @@ export default function DigDugGame({ onGameOver, highScore }: DigDugGameProps) {
     onContextMenu: (e: ReactMouseEvent<HTMLButtonElement>) => e.preventDefault(),
   });
 
-  const padButton = 'flex h-12 w-12 items-center justify-center rounded-xl border border-purple-400/40 bg-[#160a2c]/90 text-xl text-yellow-200 shadow-lg active:scale-95 active:bg-purple-700/60 select-none';
+  const padButton = 'flex h-11 w-11 touch-none select-none items-center justify-center rounded-xl border border-purple-300/35 bg-[#160a2c]/50 text-xl text-yellow-100/90 shadow-lg backdrop-blur-sm active:scale-95 active:bg-purple-700/60';
   const iconButton = 'flex h-11 w-11 items-center justify-center rounded-xl border border-purple-400/40 bg-[#160a2c]/85 text-lg text-yellow-200 shadow-lg active:scale-95';
 
   return (
@@ -238,7 +252,7 @@ export default function DigDugGame({ onGameOver, highScore }: DigDugGameProps) {
     >
       <div
         className="flex max-w-full flex-col items-stretch gap-1.5"
-        style={{ width: 'min(100%, calc((100dvh - 9.5rem) * 1.0127 + 6px))' }}
+        style={{ width: 'min(100%, calc((100dvh - 5.5rem) * 1.0127 + 6px))' }}
       >
         <div className="flex justify-end gap-1.5" data-game-control="true">
           <button
@@ -246,7 +260,7 @@ export default function DigDugGame({ onGameOver, highScore }: DigDugGameProps) {
             onClick={togglePause}
             className={iconButton}
             aria-label={paused ? 'Reprendre la partie' : 'Mettre en pause'}
-            title={paused ? 'Reprendre (P)' : 'Pause (P)'}
+            title={paused ? 'Reprendre' : 'Pause'}
           >
             {paused ? '▶' : '⏸'}
           </button>
@@ -271,7 +285,7 @@ export default function DigDugGame({ onGameOver, highScore }: DigDugGameProps) {
               imageRendering: 'pixelated',
               width: '100%',
               height: 'auto',
-              maxHeight: 'calc(100dvh - 9.5rem)',
+              maxHeight: 'calc(100dvh - 5.5rem)',
               border: '3px solid #4A2080',
               boxShadow: '0 0 30px rgba(74, 32, 128, 0.4), 0 0 60px rgba(74, 32, 128, 0.2)',
             }}
@@ -281,31 +295,32 @@ export default function DigDugGame({ onGameOver, highScore }: DigDugGameProps) {
             <button
               type="button"
               onClick={togglePause}
-              className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-lg bg-black/65 text-yellow-200 backdrop-blur-sm"
+              className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-2 rounded-lg bg-black/65 text-yellow-200 backdrop-blur-sm"
               aria-label="Reprendre la partie"
             >
               <span className="text-3xl font-black tracking-widest">PAUSE</span>
               <span className="text-sm text-purple-200">Toucher pour reprendre</span>
             </button>
           )}
-        </div>
-      </div>
 
-      <div className="hidden w-full max-w-xl items-end justify-between gap-4 px-2 max-sm:flex [@media(pointer:coarse)]:flex">
-        <div className="grid grid-cols-3 gap-1.5" data-game-control="true">
-          <button type="button" className={`${padButton} col-start-2`} {...controlProps('ArrowUp')} aria-label="Haut">▲</button>
-          <button type="button" className={`${padButton} col-start-1 row-start-2`} {...controlProps('ArrowLeft')} aria-label="Gauche">◀</button>
-          <button type="button" className={`${padButton} col-start-2 row-start-2`} {...controlProps('ArrowDown')} aria-label="Bas">▼</button>
-          <button type="button" className={`${padButton} col-start-3 row-start-2`} {...controlProps('ArrowRight')} aria-label="Droite">▶</button>
+          {/* Commandes tactiles superposées à l'image */}
+          <div className="pointer-events-none absolute inset-x-1.5 bottom-1.5 z-20 flex items-end justify-between gap-3" data-game-control="true">
+            <div className="pointer-events-auto grid grid-cols-3 gap-1" data-game-control="true">
+              <button type="button" className={`${padButton} col-start-2`} {...controlProps('ArrowUp')} aria-label="Haut">▲</button>
+              <button type="button" className={`${padButton} col-start-1 row-start-2`} {...controlProps('ArrowLeft')} aria-label="Gauche">◀</button>
+              <button type="button" className={`${padButton} col-start-2 row-start-2`} {...controlProps('ArrowDown')} aria-label="Bas">▼</button>
+              <button type="button" className={`${padButton} col-start-3 row-start-2`} {...controlProps('ArrowRight')} aria-label="Droite">▶</button>
+            </div>
+            <button
+              type="button"
+              className="pointer-events-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-orange-300/60 bg-orange-600/55 text-xs font-black tracking-wide text-white shadow-lg backdrop-blur-sm active:scale-95"
+              {...controlProps(' ')}
+              aria-label="Pomper"
+            >
+              POMPE
+            </button>
+          </div>
         </div>
-        <button
-          type="button"
-          className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-orange-300/60 bg-gradient-to-b from-orange-500 to-red-700 text-xs font-black tracking-wide text-white shadow-lg active:scale-95"
-          {...controlProps(' ')}
-          aria-label="Pomper"
-        >
-          POMPE
-        </button>
       </div>
     </div>
   );

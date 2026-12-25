@@ -35,6 +35,9 @@ export default function App() {
   }, [highScore]);
 
   const handleStart = useCallback(() => {
+    if (window.matchMedia('(pointer: coarse), (hover: none)').matches && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => { /* repli : reste dans la page */ });
+    }
     initAudio();
     playMenuSelect();
     setScreen('playing');
@@ -54,7 +57,7 @@ export default function App() {
   }, [screen, handleStart]);
 
   return (
-    <div className={`min-h-screen bg-gradient-to-b from-[#0a0a20] via-[#0f0830] to-[#1a0a10] flex flex-col items-center p-2 sm:p-4 select-none overflow-hidden ${screen === 'playing' ? 'justify-start pt-2' : 'justify-center'}`}>
+    <div className={`h-[100dvh] bg-gradient-to-b from-[#0a0a20] via-[#0f0830] to-[#1a0a10] flex flex-col items-center select-none ${screen === 'playing' ? 'justify-start p-2 overflow-hidden' : 'justify-start p-3 sm:p-4 overflow-y-auto'}`}>
 
       {/* Fond animé décoratif */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
@@ -68,7 +71,7 @@ export default function App() {
           {/* Logo */}
           <div className="mb-2">
             <h1
-              className="text-6xl sm:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-300 via-orange-500 to-red-600 leading-tight"
+              className="gonfle-title text-5xl sm:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-300 via-orange-500 to-red-600 leading-tight"
               style={{
                 fontFamily: '"Courier New", monospace',
                 WebkitTextStroke: '1px rgba(255,200,0,0.3)',
@@ -86,23 +89,65 @@ export default function App() {
             Aventure Souterraine
           </p>
 
+          {/* Bouton Start */}
+          <button
+            onClick={handleStart}
+            className="group min-h-[48px] px-10 py-3 bg-gradient-to-b from-red-600 to-red-800 text-white font-bold text-lg sm:text-xl rounded-xl
+                       hover:from-red-500 hover:to-red-700 transition-all duration-200 cursor-pointer
+                       shadow-lg shadow-red-900/40 hover:shadow-red-800/60 hover:scale-105
+                       border border-red-500/30 active:scale-95"
+            style={{ fontFamily: '"Courier New", monospace', letterSpacing: '3px' }}
+          >
+            ▶ JOUER
+          </button>
+
+          <p
+            className="keys-only blink text-yellow-400/70 text-sm mt-5"
+            style={{ fontFamily: '"Courier New", monospace' }}
+          >
+            APPUYEZ SUR ENTRÉE POUR COMMENCER
+          </p>
+          <p
+            className="touch-only blink text-yellow-400/70 text-sm mt-5 text-center"
+            style={{ fontFamily: '"Courier New", monospace' }}
+          >
+            TOUCHEZ JOUER POUR COMMENCER
+          </p>
+
+          {highScore > 0 && (
+            <p
+              className="text-yellow-600/60 mt-3 text-xs"
+              style={{ fontFamily: '"Courier New", monospace' }}
+            >
+              MEILLEUR SCORE : {highScore.toLocaleString('fr-FR')}
+            </p>
+          )}
+
           {/* Instructions */}
           <div className="bg-gradient-to-b from-[#1a1040] to-[#0d0825] border border-purple-800/50 p-4 sm:p-5 mb-6 rounded-xl shadow-lg shadow-purple-900/20">
             <h2 className="text-white text-sm sm:text-base mb-4 font-bold tracking-wider uppercase border-b border-purple-700/40 pb-2">
               Comment Jouer
             </h2>
             <div className="text-gray-300 text-left space-y-2 text-xs sm:text-sm">
-              <p className="flex items-start gap-2">
+              <p className="keys-only flex items-start gap-2">
                 <span className="text-yellow-400 text-base leading-none mt-0.5">⬆⬇⬅➡</span>
                 <span><span className="text-white font-semibold">Flèches / ZQSD</span> : se déplacer dans les tunnels</span>
               </p>
-              <p className="flex items-start gap-2">
+              <p className="keys-only flex items-start gap-2">
                 <span className="text-blue-400 text-base leading-none mt-0.5">⇧ / 🖱️</span>
-                <span><span className="text-white font-semibold">Maj / Souris / Tactile</span> : maintenir pour creuser la terre</span>
+                <span><span className="text-white font-semibold">Maj / Souris</span> : maintenir pour creuser la terre</span>
               </p>
-              <p className="flex items-start gap-2">
+              <p className="keys-only flex items-start gap-2">
                 <span className="text-cyan-400 text-base leading-none mt-0.5">⎵</span>
                 <span><span className="text-white font-semibold">Espace</span> : pomper pour gonfler les ennemis</span>
+              </p>
+              <p className="touch-only flex items-start gap-2">
+                <span className="text-yellow-400 text-base leading-none mt-0.5">🕹️</span>
+                <span><span className="text-white font-semibold">Pavé tactile dans l'image</span> : se déplacer et creuser les tunnels</span>
+              </p>
+              <p className="touch-only flex items-start gap-2">
+                <span className="text-cyan-400 text-base leading-none mt-0.5">💨</span>
+                <span><span className="text-white font-semibold">Bouton POMPE</span> : maintenir pour gonfler les ennemis</span>
               </p>
               <p className="flex items-start gap-2">
                 <span className="text-orange-400 text-base leading-none mt-0.5">🪨</span>
@@ -120,40 +165,16 @@ export default function App() {
                 <span className="text-purple-400 text-base leading-none mt-0.5">✨</span>
                 <span><span className="text-white font-semibold">Combos</span> : enchaînez les éliminations pour des points bonus</span>
               </p>
-              <p className="flex items-start gap-2">
+              <p className="keys-only flex items-start gap-2">
                 <span className="text-gray-400 text-base leading-none mt-0.5">⏸</span>
                 <span><span className="text-white font-semibold">P</span> : mettre en pause</span>
               </p>
+              <p className="touch-only flex items-start gap-2">
+                <span className="text-gray-400 text-base leading-none mt-0.5">⏸</span>
+                <span><span className="text-white font-semibold">Bouton pause</span> en haut à droite, avec le plein écran</span>
+              </p>
             </div>
           </div>
-
-          {/* Bouton Start */}
-          <button
-            onClick={handleStart}
-            className="group px-10 py-3 bg-gradient-to-b from-red-600 to-red-800 text-white font-bold text-lg sm:text-xl rounded-xl
-                       hover:from-red-500 hover:to-red-700 transition-all duration-200 cursor-pointer
-                       shadow-lg shadow-red-900/40 hover:shadow-red-800/60 hover:scale-105
-                       border border-red-500/30 active:scale-95"
-            style={{ fontFamily: '"Courier New", monospace', letterSpacing: '3px' }}
-          >
-            ▶ JOUER
-          </button>
-
-          <p
-            className="blink text-yellow-400/70 text-sm mt-5"
-            style={{ fontFamily: '"Courier New", monospace' }}
-          >
-            APPUYEZ SUR ENTRÉE POUR COMMENCER
-          </p>
-
-          {highScore > 0 && (
-            <p
-              className="text-yellow-600/60 mt-3 text-xs"
-              style={{ fontFamily: '"Courier New", monospace' }}
-            >
-              MEILLEUR SCORE : {highScore.toLocaleString('fr-FR')}
-            </p>
-          )}
 
           {/* Crédits */}
           <div className="mt-6 pt-4 border-t border-purple-900/30">
@@ -163,8 +184,11 @@ export default function App() {
             <p className="text-purple-400/40 text-[10px] mt-1 italic">
               avec l'aide d'une IA
             </p>
-            <p className="text-gray-600 text-[10px] mt-2">
+            <p className="keys-only text-gray-600 text-[10px] mt-2">
               Clavier recommandé, tactile pris en charge
+            </p>
+            <p className="touch-only text-gray-600 text-[10px] mt-2">
+              Tactile : pavé et bouton POMPE intégrés à l'image
             </p>
             <button
               onClick={() => setShowInfo(true)}
@@ -184,12 +208,12 @@ export default function App() {
               <p><strong className="text-white">Stack :</strong> React 19, TypeScript 5.9, Tailwind CSS 4, Vite 7, compilé en un seul fichier HTML, aucune dépendance chargée depuis l'extérieur.</p>
               <p><strong className="text-white">Graphismes :</strong> tout est dessiné en Canvas 2D à chaque image (tunnels, taupe, rochers, ennemis), aucun sprite ni image externe.</p>
               <p><strong className="text-white">Musique &amp; sons :</strong> synthétisés en direct avec l'API Web Audio, aucun fichier audio chargé.</p>
-              <p><strong className="text-white">Interactions :</strong> clavier (flèches ou ZQSD pour se déplacer et creuser en poussant contre la terre), espace maintenu pour pomper un ennemi ciblé au harpon jusqu'à ce qu'il explose.</p>
+              <p><strong className="text-white">Interactions :</strong> se déplacer et creuser au clavier ou avec le pavé tactile intégré à l'image ; maintenir POMPE (ou Espace) pour gonfler un ennemi ciblé jusqu'à ce qu'il explose.</p>
               <p><strong className="text-white">Architecture :</strong> moteur de jeu et rendu séparés (`gameEngine.ts` pur, `renderer.ts` pour le dessin), une seule boucle de jeu qui met à jour la grille de terre, les rochers et chaque ennemi selon son propre état (fantôme traversant la terre, gonflement, fuite).</p>
               <p><strong className="text-white">Algorithmes notables :</strong> les rochers vérifient à chaque tick la case juste en dessous d'eux : creuser cette case déclenche leur chute, qui écrase tout ennemi sur la trajectoire sauf les fantômes (seuls capables de traverser la terre non creusée). Les Fygars crachent du feu en ligne droite si la taupe est alignée avec eux, leur nombre augmentant avec le niveau.</p>
             </div>
             <div className="border-t border-purple-900/30 p-4 text-center">
-              <button onClick={() => setShowInfo(false)} className="px-6 py-2.5 rounded-xl font-bold text-white bg-gradient-to-b from-red-600 to-red-800 hover:from-red-500 hover:to-red-700 active:scale-95 transition-all">Fermer</button>
+              <button onClick={() => setShowInfo(false)} className="min-h-[44px] px-6 py-2.5 rounded-xl font-bold text-white bg-gradient-to-b from-red-600 to-red-800 hover:from-red-500 hover:to-red-700 active:scale-95 transition-all">Fermer</button>
             </div>
           </div>
         </div>
@@ -246,7 +270,7 @@ export default function App() {
 
           <button
             onClick={handleStart}
-            className="group px-10 py-3 bg-gradient-to-b from-red-600 to-red-800 text-white font-bold text-lg sm:text-xl rounded-xl
+            className="group min-h-[48px] px-10 py-3 bg-gradient-to-b from-red-600 to-red-800 text-white font-bold text-lg sm:text-xl rounded-xl
                        hover:from-red-500 hover:to-red-700 transition-all duration-200 cursor-pointer
                        shadow-lg shadow-red-900/40 hover:shadow-red-800/60 hover:scale-105
                        border border-red-500/30 active:scale-95"
@@ -256,10 +280,16 @@ export default function App() {
           </button>
 
           <p
-            className="blink text-yellow-400/60 text-sm mt-5"
+            className="keys-only blink text-yellow-400/60 text-sm mt-5"
             style={{ fontFamily: '"Courier New", monospace' }}
           >
             APPUYEZ SUR ENTRÉE POUR RECOMMENCER
+          </p>
+          <p
+            className="touch-only blink text-yellow-400/60 text-sm mt-5 text-center"
+            style={{ fontFamily: '"Courier New", monospace' }}
+          >
+            TOUCHEZ REJOUER POUR RECOMMENCER
           </p>
 
           <div className="mt-8 pt-3 border-t border-purple-900/30">
