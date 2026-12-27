@@ -182,7 +182,7 @@ export default function App() {
               Créé par <span className="font-semibold">Hylst - Geoffroy</span>
             </p>
             <p className="text-purple-400/40 text-[10px] mt-1 italic">
-              avec l'aide d'une IA
+              avec l'aide d'une IA · Graphismes générés par IA
             </p>
             <p className="keys-only text-gray-600 text-[10px] mt-2">
               Clavier recommandé, tactile pris en charge
@@ -206,7 +206,7 @@ export default function App() {
             <div className="p-5 sm:p-6 space-y-3.5 text-sm leading-relaxed text-gray-300">
               <h3 className="text-white text-lg font-bold tracking-wider uppercase border-b border-purple-700/40 pb-2">Comment ce jeu a été fait</h3>
               <p><strong className="text-white">Stack :</strong> React 19, TypeScript 5.9, Tailwind CSS 4, Vite 7, compilé en un seul fichier HTML, aucune dépendance chargée depuis l'extérieur.</p>
-              <p><strong className="text-white">Graphismes :</strong> tout est dessiné en Canvas 2D à chaque image (tunnels, taupe, rochers, ennemis), aucun sprite ni image externe.</p>
+              <p><strong className="text-white">Graphismes générés par IA :</strong> tout est dessiné en Canvas 2D à chaque image (tunnels, taupe, rochers, ennemis), aucun sprite ni image externe.</p>
               <p><strong className="text-white">Musique &amp; sons :</strong> synthétisés en direct avec l'API Web Audio, aucun fichier audio chargé.</p>
               <p><strong className="text-white">Interactions :</strong> se déplacer et creuser au clavier ou avec le pavé tactile intégré à l'image ; maintenir POMPE (ou Espace) pour gonfler un ennemi ciblé jusqu'à ce qu'il explose.</p>
               <p><strong className="text-white">Architecture :</strong> moteur de jeu et rendu séparés (`gameEngine.ts` pur, `renderer.ts` pour le dessin), une seule boucle de jeu qui met à jour la grille de terre, les rochers et chaque ennemi selon son propre état (fantôme traversant la terre, gonflement, fuite).</p>
@@ -295,6 +295,7 @@ export default function App() {
           <div className="mt-8 pt-3 border-t border-purple-900/30">
             <p className="text-purple-400/40 text-[10px] uppercase tracking-wider">
               Créé par <span className="text-purple-300/60 font-semibold">Hylst - Geoffroy</span>
+              <span className="block">Graphismes générés par IA</span>
             </p>
           </div>
         </div>
